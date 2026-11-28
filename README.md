@@ -3,9 +3,9 @@
 ## Пристрої
 
 Натисни на модель пристрою в таблиці, щоб відкрити інструкцію для нього.
-
+G
 | Пристрій | Кодова назва | Система | Ядро | Статус |
 |---|---|---|---|---|
-| [Motorola Edge 50 Fusion](devices/cuscoi.md) | `cuscoi` | Alpine Linux на базі ядра Android 16 | Android common 6.6.118 | Завантажується; Wi‑Fi працює |
+| [Motorola Edge 50 Fusion](devices/cuscoi.md) | `cuscoi` | Alpine Linux на базі ядра Android 16 | Linux 6.6.118-android15-8-Alpinoid-cuscoi | Працює ядро,тач,екран,GPU робиться |
 
 Інструкції додаються окремо для кожного підтримуваного пристрою.
