@@ -6,6 +6,6 @@
 
 | Пристрій | Кодова назва | Система | Ядро | Статус |
 |---|---|---|---|---|
-| [Motorola Edge 50 Fusion](devices/cuscoi.md) | `cuscoi` | Alpine Linux, Android 16 boot image | Android common 6.6.118 | Завантажується; Wi‑Fi працює |
+| [Motorola Edge 50 Fusion](devices/cuscoi.md) | `cuscoi` | Alpine Linux на базі ядра Android 16 | Android common 6.6.118 | Завантажується; Wi‑Fi працює |
 
 Інструкції додаються окремо для кожного підтримуваного пристрою.
