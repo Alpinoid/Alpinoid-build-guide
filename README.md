@@ -1,3 +1,77 @@
+# Збірка Alpinoid-cuscoi
+
+Ця інструкція описує, як зібрати Alpine Linux у boot-образ для Motorola Edge 50 Fusion (`cuscoi`) з Android 16. Проєкт поділений на три репозиторії:
+
+- [Cuscoi-kernel](https://github.com/Alpinoid/Cuscoi-kernel) — конфігурація ядра, патчі пристрою та скрипт збірки.
+- [Alpinoid-cuscoi](https://github.com/Alpinoid/Alpinoid-cuscoi) — Alpine rootfs, Wi‑Fi модулі та пакування boot-образу.
+- [Alpinoid-build-guide](https://github.com/Alpinoid/Alpinoid-build-guide) — ця інструкція.
+
+## Інструменти для збірки
+
+Потрібен Linux-комп’ютер із Git, Python 3, make, cpio, `simg2img`, `debugfs` та стандартними залежностями для збирання ядра Android (зокрема flex, bison, bc, openssl і libelf development files). Також знадобляться відповідний Android Clang/LLVM 18, `mkbootimg`, `avbtool`, Alpine sysroot для aarch64 та Motorola CFC-прошивка саме для цього телефона. CFC-прошивка містить Adrastea firmware; вона не зберігається в цих репозиторіях.
+
+## 1. Завантажити три репозиторії
+
+Збережіть репозиторії в сусідніх каталогах:
+
+```sh
+mkdir alpinoid-cuscoi
+cd alpinoid-cuscoi
+git clone https://github.com/Alpinoid/Cuscoi-kernel.git
+git clone https://github.com/Alpinoid/Alpinoid-cuscoi.git
+git clone https://github.com/Alpinoid/Alpinoid-build-guide.git
+```
+
+Вкажіть шляхи до toolchain, Android-інструментів і Alpine sysroot. За замовчуванням скрипти шукають Clang у `../toolchain_repo/clang-r510928`, Android tools у `../tools_bin`, а Alpine sysroot у `/tmp/alpine_sysroot`:
+
+```sh
+export ANDROID_CLANG_DIR=/шлях/до/clang-r510928
+export ANDROID_TOOLS_DIR=/шлях/до/android-tools
+export ALPINE_SYSROOT=/шлях/до/aarch64-alpine-sysroot
+```
+
+## 2. Підготувати й зібрати ядро
+
+```sh
+cd Cuscoi-kernel
+./scripts/prepare-kernel.sh
+export ALPINOID_SYSTEM_DIR="$(cd ../Alpinoid-cuscoi && pwd)"
+./build_kernel.sh
+```
+
+Скрипт завантажить Android common із тегом `android15-6.6.118_r00`, накладе патчі Cuscoi та збере `out/arch/arm64/boot/Image`. Не видаляйте каталог `out/`: репозиторій системи використає його для вбудовування Alpine initramfs.
+
+## 3. Витягнути Wi‑Fi firmware телефона
+
+```sh
+cd ../Alpinoid-cuscoi
+./scripts/extract-wifi-firmware.sh /шлях/до/каталогу_Motorola_CFC
+```
+
+У вказаному каталозі має бути файл `NON-HLOS.bin`. Скрипт витягне Adrastea firmware в initramfs. Ці файли залишаються локально й не додаються до Git.
+
+## 4. Створити Android boot-образ
+
+Якщо змінні зі шляхами до інструментів ще не задані, вкажіть їх у цьому shell, а тоді запустіть:
+
+```sh
+./build_alpinoid_boot.sh
+```
+
+Скрипт скомпілює консольну утиліту, запакує rootfs в initramfs, вбудує його разом із ядром і створить `Alpinoid-cuscoi/boot_alpinoid_cuscoi.img`.
+
+## 5. Завантажити й перевірити
+
+Для тестування завантажте образ без запису в розділ boot:
+
+```sh
+fastboot boot boot_alpinoid_cuscoi.img
+```
+
+Після завантаження перевірте, чи показує `nmtui` Wi‑Fi мережі, та запустіть `fastfetch`. OpenRC запускає `wpa_supplicant` перед NetworkManager, а NTP — після нього. Правильний час потрібен для завантаження пакетів Alpine через HTTPS.
+
+---
+
 # Build Alpinoid-cuscoi
 
 This guide assembles the three Alpinoid repositories into an Alpine Linux boot image for the Motorola Edge 50 Fusion (`cuscoi`).
